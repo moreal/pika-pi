@@ -1,0 +1,43 @@
+:root {
+  --component-control-height: var(--scale-size-8);
+  --component-control-height-large: var(--scale-size-9);
+  --component-control-radius: var(--scale-radius-1-5);
+  --component-control-padding-inline: var(--scale-space-3);
+  --component-control-gap: var(--scale-space-2);
+  --component-action-press-scale: .96;
+  --component-field-gap: var(--scale-space-1-5);
+  --component-icon-button-size: var(--scale-size-8);
+  --component-row-height-dense: var(--scale-size-9);
+  --component-row-height-touch: var(--scale-size-11);
+  --component-row-padding-inline: var(--scale-space-3);
+  --component-row-padding-block: var(--scale-space-1);
+  --component-surface-radius: var(--scale-radius-2);
+  --component-floating-radius: var(--scale-radius-2-5);
+  --component-dialog-radius: var(--scale-radius-3);
+  --component-dialog-padding: var(--scale-space-4);
+  --component-dialog-width: var(--layout-content-low);
+  --component-conversation-gap: var(--scale-space-4);
+  --component-conversation-measure: var(--layout-content-low);
+  --component-focus-offset: var(--scale-space-0-5);
+  --component-focus-ring-width: var(--scale-space-0-5);
+  --component-focus-ring-spread: var(--scale-space-1);
+  --component-sidebar-width: var(--layout-sidebar-width);
+  --component-identity-column-min-width: var(--layout-identity-column);
+  --component-issue-title-min-width: calc(var(--scale-space-16) + var(--scale-space-8));
+  --component-issue-title-track-min-width: var(--layout-identity-column);
+  --component-issue-labels-max-width: calc(var(--layout-identity-column) + var(--scale-space-16));
+  --component-issue-metadata-max-width: var(--layout-identity-column);
+  --component-issue-actions-compact-width: calc(var(--layout-identity-column) - var(--scale-space-16));
+  --component-badge-height: var(--scale-size-5);
+  --component-badge-padding-inline: var(--scale-space-1-5);
+  --component-tab-radius: var(--scale-radius-1-5);
+  --component-empty-state-min-height: var(--scale-space-16);
+}
+
+@media (pointer: coarse), (max-width: 47.99rem) {
+  :root {
+    --component-control-height: var(--scale-size-11);
+    --component-control-height-large: var(--scale-size-12);
+    --component-icon-button-size: var(--scale-size-11);
+  }
+}

@@ -1,0 +1,1 @@
+ALTER TABLE pika_implementation_executor_bindings ADD COLUMN last_poll_at timestamptz;

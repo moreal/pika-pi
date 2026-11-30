@@ -1,0 +1,29 @@
+.catalog-story {
+  min-block-size: 100%;
+  color: var(--color-fg-primary);
+  background: var(--color-bg-canvas);
+}
+
+.catalog-stack {
+  display: grid;
+  gap: var(--scale-space-4);
+}
+
+.catalog-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--scale-space-3);
+}
+
+.catalog-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: var(--scale-space-4);
+}
+
+[data-motion="reduce"] *,
+[data-motion="reduce"] *::before,
+[data-motion="reduce"] *::after {
+  scroll-behavior: auto !important;
+}

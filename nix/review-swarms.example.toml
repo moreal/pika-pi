@@ -1,0 +1,18 @@
+[workflows.review]
+coordinator = "orchestrator"
+workers = [
+  { slot = "correctness", agent = "correctness" },
+  { slot = "tests", agent = "tests" },
+]
+concurrency = 2
+aggregation = "review-findings"
+
+[workflows.release-check]
+coordinator = "orchestrator"
+workers = [
+  { slot = "behavior", agent = "correctness" },
+  { slot = "regression-coverage", agent = "tests" },
+  { slot = "second-look", agent = "correctness" },
+]
+concurrency = 2
+aggregation = "review-findings"

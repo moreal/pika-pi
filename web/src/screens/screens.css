@@ -1,0 +1,22 @@
+.screen-login {
+  display: grid;
+  min-block-size: 100dvh;
+  place-content: center;
+  justify-items: center;
+  gap: var(--scale-space-4);
+  padding: var(--layout-gutter-mobile);
+  background: var(--color-bg-canvas);
+}
+.screen-login > .ui-surface { inline-size: min(100%, var(--layout-content-low)); display: grid; gap: var(--scale-space-5); box-shadow: var(--surface-shadow-floating); }
+.screen-login-brand { display: grid; inline-size: var(--scale-size-12); block-size: var(--scale-size-12); place-items: center; border-radius: var(--component-surface-radius); background: var(--color-bg-brand-solid); color: var(--color-fg-on-brand); font-size: var(--scale-font-size-9); }
+.screen-login-heading { display: grid; gap: var(--scale-space-2); }
+.screen-login-method, .screen-login form { display: grid; gap: var(--scale-space-3); padding: var(--scale-space-0); }
+.screen-issue-collection { display: grid; gap: var(--scale-space-4); }
+.screen-issue-detail { display: grid; gap: var(--scale-space-4); }
+.screen-issue-heading { display: grid; gap: var(--scale-space-2); }
+.screen-issue-actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--scale-space-2); }
+.screen-issue-content { min-inline-size: var(--scale-space-0); }
+.screen-runtime-inventory { display: grid; gap: var(--scale-space-8); }
+.screen-runtime-inventory .pattern-collection-content { border: 1px solid var(--color-stroke-subtle); border-radius: var(--component-surface-radius); overflow: hidden; }
+.screen-runtime-inventory .data-table .wrap-path { min-inline-size: var(--component-identity-column-min-width); }
+.screen-runtime-inventory .data-table .runtime-actions > a { white-space: nowrap; }

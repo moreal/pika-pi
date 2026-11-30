@@ -1,0 +1,9 @@
+[roles.orchestrator]
+skills = ["delegate-review"]
+tools = ["read"]
+review_tools = ["delegate", "wait", "ask", "swarm", "continue_review", "finalize", "propose_requirements"]
+
+[roles.reviewer]
+skills = ["review-evidence"]
+tools = ["read"]
+review_tools = ["review_patch", "read_patch", "read_source", "submit_review"]

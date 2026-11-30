@@ -1,0 +1,388 @@
+{
+  "uid": "pika-pi-workflow-performance",
+  "title": "pika-pi workflow performance",
+  "description": "Workflow stage duration and rate, Device lease retry share, and reported model tokens by runtime role.",
+  "tags": [
+    "pika-pi"
+  ],
+  "schemaVersion": 39,
+  "version": 1,
+  "editable": true,
+  "refresh": "30s",
+  "time": {
+    "from": "now-6h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "prometheus",
+        "label": "Prometheus",
+        "type": "datasource",
+        "query": "prometheus",
+        "refresh": 1,
+        "current": {},
+        "options": []
+      },
+      {
+        "name": "workflow",
+        "label": "Workflow",
+        "type": "custom",
+        "query": "Review : review,Implementation : implementation,Task group : implementation-group",
+        "current": {
+          "text": [
+            "All"
+          ],
+          "value": [
+            "$__all"
+          ]
+        },
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "options": [
+          {
+            "text": "All",
+            "value": "$__all",
+            "selected": true
+          },
+          {
+            "text": "Review",
+            "value": "review",
+            "selected": false
+          },
+          {
+            "text": "Implementation",
+            "value": "implementation",
+            "selected": false
+          },
+          {
+            "text": "Task group",
+            "value": "implementation-group",
+            "selected": false
+          }
+        ]
+      },
+      {
+        "name": "role",
+        "label": "Role",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${prometheus}"
+        },
+        "definition": "label_values(pika_workflow_calls{pika_workflow_kind=~\"${workflow:regex}\"}, pika_role)",
+        "query": {
+          "query": "label_values(pika_workflow_calls{pika_workflow_kind=~\"${workflow:regex}\"}, pika_role)",
+          "refId": "role"
+        },
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 2,
+        "sort": 1,
+        "options": []
+      },
+      {
+        "name": "stage",
+        "label": "Stage",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${prometheus}"
+        },
+        "definition": "label_values(pika_workflow_calls{pika_workflow_kind=~\"${workflow:regex}\",pika_role=~\"${role:regex}\"}, span_name)",
+        "query": {
+          "query": "label_values(pika_workflow_calls{pika_workflow_kind=~\"${workflow:regex}\",pika_role=~\"${role:regex}\"}, span_name)",
+          "refId": "stage"
+        },
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 2,
+        "sort": 1,
+        "options": []
+      },
+      {
+        "name": "outcome",
+        "label": "Outcome",
+        "type": "query",
+        "datasource": {
+          "type": "prometheus",
+          "uid": "${prometheus}"
+        },
+        "definition": "label_values(pika_workflow_calls{pika_workflow_kind=~\"${workflow:regex}\",pika_role=~\"${role:regex}\",span_name=~\"${stage:regex}\"}, pika_outcome)",
+        "query": {
+          "query": "label_values(pika_workflow_calls{pika_workflow_kind=~\"${workflow:regex}\",pika_role=~\"${role:regex}\",span_name=~\"${stage:regex}\"}, pika_outcome)",
+          "refId": "outcome"
+        },
+        "current": {
+          "text": "All",
+          "value": "$__all"
+        },
+        "includeAll": true,
+        "allValue": ".*",
+        "multi": true,
+        "refresh": 2,
+        "sort": 1,
+        "options": []
+      }
+    ]
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "timeseries",
+      "title": "Stage duration p50",
+      "description": "Median measured span duration. Each series represents a workflow, role, and stage.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.5, sum by (pika_workflow_kind, pika_role, span_name, le) (rate(pika_workflow_duration_bucket{pika_workflow_kind=~\"${workflow:regex}\",pika_role=~\"${role:regex}\",span_name=~\"${stage:regex}\",pika_outcome=~\"${outcome:regex}\"}[$__rate_interval])))",
+          "format": "time_series",
+          "legendFormat": "{{pika_workflow_kind}} / {{pika_role}} / {{span_name}}",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "type": "timeseries",
+      "title": "Stage duration p95",
+      "description": "Estimated 95th percentile of measured span durations.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 0
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "expr": "histogram_quantile(0.95, sum by (pika_workflow_kind, pika_role, span_name, le) (rate(pika_workflow_duration_bucket{pika_workflow_kind=~\"${workflow:regex}\",pika_role=~\"${role:regex}\",span_name=~\"${stage:regex}\",pika_outcome=~\"${outcome:regex}\"}[$__rate_interval])))",
+          "format": "time_series",
+          "legendFormat": "{{pika_workflow_kind}} / {{pika_role}} / {{span_name}}",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "type": "timeseries",
+      "title": "Stage spans per second",
+      "description": "Observed spans per second. Central exports workflows after they end, so this rate reflects when completed traces reach the Collector.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 0,
+        "y": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "ops",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (pika_workflow_kind, pika_role, span_name) (rate(pika_workflow_calls{pika_workflow_kind=~\"${workflow:regex}\",pika_role=~\"${role:regex}\",span_name=~\"${stage:regex}\",pika_outcome=~\"${outcome:regex}\"}[$__rate_interval]))",
+          "format": "time_series",
+          "legendFormat": "{{pika_workflow_kind}} / {{pika_role}} / {{span_name}}",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "type": "timeseries",
+      "title": "Attempt retry share",
+      "description": "Retry attempts divided by initial and retry attempts for the selected workflows and roles. Device budget resumes appear in stage metrics.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 12,
+        "x": 12,
+        "y": 9
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "percentunit",
+          "min": 0,
+          "max": 1
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "expr": "(sum by (pika_workflow_kind, pika_role) (rate(pika_workflow_calls{pika_workflow_kind=~\"${workflow:regex}\",pika_role=~\"${role:regex}\",span_name=~\"pika[.]device[.]attempt|pika[.]agent\",pika_attempt_kind=\"retry\"}[$__rate_interval])) or (0 * sum by (pika_workflow_kind, pika_role) (rate(pika_workflow_calls{pika_workflow_kind=~\"${workflow:regex}\",pika_role=~\"${role:regex}\",span_name=~\"pika[.]device[.]attempt|pika[.]agent\",pika_attempt_kind=~\"initial|retry\"}[$__rate_interval])))) / (sum by (pika_workflow_kind, pika_role) (rate(pika_workflow_calls{pika_workflow_kind=~\"${workflow:regex}\",pika_role=~\"${role:regex}\",span_name=~\"pika[.]device[.]attempt|pika[.]agent\",pika_attempt_kind=~\"initial|retry\"}[$__rate_interval])) > 0)",
+          "format": "time_series",
+          "legendFormat": "{{pika_workflow_kind}} / {{pika_role}}",
+          "range": true,
+          "instant": false
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "type": "timeseries",
+      "title": "Reported model tokens by runtime role",
+      "description": "Model-reported input and output tokens per second by runtime role. Trace filters do not apply to this chart.",
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${prometheus}"
+      },
+      "gridPos": {
+        "h": 9,
+        "w": 24,
+        "x": 0,
+        "y": 18
+      },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "suffix: tokens/s",
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "legend": {
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${prometheus}"
+          },
+          "editorMode": "code",
+          "expr": "sum by (pika_agent_role, gen_ai_token_type) (rate(gen_ai_client_token_usage_sum{gen_ai_operation_name=\"chat\",pika_agent_role!=\"\",pika_telemetry_source=~\"device|cli|implementation\"}[$__rate_interval]))",
+          "format": "time_series",
+          "legendFormat": "{{pika_agent_role}} / {{gen_ai_token_type}}",
+          "range": true,
+          "instant": false
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,149 @@
+@import "./design-tokens.css";
+
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+[data-theme="system"] {
+  color-scheme: light dark;
+}
+
+:root {
+  --color-bg-canvas: light-dark(var(--scale-color-neutral-50), var(--scale-color-neutral-975));
+  --color-bg-surface: light-dark(var(--scale-color-neutral-0), var(--scale-color-neutral-950));
+  --color-bg-subtle: light-dark(var(--scale-color-neutral-100), var(--scale-color-neutral-900));
+  --color-bg-raised: light-dark(var(--scale-color-neutral-0), var(--scale-color-neutral-900));
+  --color-bg-hover: light-dark(var(--scale-color-neutral-100), var(--scale-color-neutral-900));
+  --color-bg-pressed: light-dark(var(--scale-color-neutral-200), var(--scale-color-neutral-800));
+  --color-bg-selected: light-dark(var(--scale-color-accent-100), var(--scale-color-accent-800));
+  --color-bg-control: light-dark(var(--scale-color-neutral-0), var(--scale-color-neutral-900));
+  --color-bg-control-hover: light-dark(var(--scale-color-neutral-100), var(--scale-color-neutral-800));
+  --color-bg-control-pressed: light-dark(var(--scale-color-neutral-200), var(--scale-color-neutral-700));
+  --color-bg-brand-solid: light-dark(var(--scale-color-accent-600), var(--scale-color-accent-400));
+  --color-bg-brand-solid-hover: light-dark(var(--scale-color-accent-700), var(--scale-color-accent-300));
+  --color-bg-brand-weak: light-dark(var(--scale-color-accent-100), var(--scale-color-accent-800));
+  --color-bg-brand-weak-pressed: light-dark(var(--scale-color-accent-200), var(--scale-color-accent-700));
+  --color-bg-critical-solid: light-dark(var(--scale-color-red-700), var(--scale-color-red-300));
+  --color-bg-critical-solid-pressed: light-dark(var(--scale-color-red-800), var(--scale-color-red-100));
+  --color-bg-disabled: light-dark(var(--scale-color-neutral-100), var(--scale-color-neutral-800));
+  --color-bg-overlay: light-dark(rgb(17 17 19 / 44%), rgb(0 0 0 / 70%));
+  --color-bg-code: light-dark(var(--scale-color-neutral-950), var(--scale-color-neutral-975));
+  --color-fg-primary: light-dark(var(--scale-color-neutral-900), var(--scale-color-neutral-100));
+  --color-fg-secondary: light-dark(var(--scale-color-neutral-600), var(--scale-color-neutral-400));
+  --color-fg-tertiary: light-dark(var(--scale-color-neutral-600), var(--scale-color-neutral-400));
+  --color-fg-disabled: light-dark(var(--scale-color-neutral-400), var(--scale-color-neutral-600));
+  --color-fg-brand: light-dark(var(--scale-color-accent-700), var(--scale-color-accent-300));
+  --color-fg-on-brand: light-dark(var(--scale-color-white), var(--scale-color-neutral-975));
+  --color-fg-critical: light-dark(var(--scale-color-red-800), var(--scale-color-red-300));
+  --color-fg-on-critical: light-dark(var(--scale-color-white), var(--scale-color-neutral-975));
+  --color-fg-on-dark: light-dark(var(--scale-color-neutral-50), var(--scale-color-neutral-50));
+  --color-fg-link: light-dark(var(--scale-color-accent-700), var(--scale-color-accent-300));
+  --color-stroke-subtle: light-dark(var(--scale-color-neutral-200), var(--scale-color-neutral-800));
+  --color-stroke-control: light-dark(var(--scale-color-neutral-300), var(--scale-color-neutral-700));
+  --color-stroke-strong: light-dark(var(--scale-color-neutral-400), var(--scale-color-neutral-600));
+  --color-stroke-focus: light-dark(var(--scale-color-accent-600), var(--scale-color-accent-400));
+  --color-stroke-critical: light-dark(var(--scale-color-red-700), var(--scale-color-red-300));
+  --color-status-waiting-bg: light-dark(var(--scale-color-amber-100), var(--scale-color-amber-800));
+  --color-status-waiting-fg: light-dark(var(--scale-color-amber-800), var(--scale-color-amber-300));
+  --color-status-active-bg: light-dark(var(--scale-color-blue-100), var(--scale-color-blue-800));
+  --color-status-active-fg: light-dark(var(--scale-color-blue-700), var(--scale-color-blue-300));
+  --color-status-success-bg: light-dark(var(--scale-color-green-100), var(--scale-color-green-800));
+  --color-status-success-fg: light-dark(var(--scale-color-green-800), var(--scale-color-green-300));
+  --color-status-danger-bg: light-dark(var(--scale-color-red-100), var(--scale-color-red-800));
+  --color-status-danger-fg: light-dark(var(--scale-color-red-800), var(--scale-color-red-300));
+  --color-status-neutral-bg: light-dark(var(--scale-color-neutral-100), var(--scale-color-neutral-800));
+  --color-status-neutral-fg: light-dark(var(--scale-color-neutral-600), var(--scale-color-neutral-400));
+  --color-diff-added-bg: light-dark(color-mix(in oklab, var(--scale-color-green-300) 20%, var(--scale-color-neutral-0)), color-mix(in oklab, var(--scale-color-green-800) 55%, var(--scale-color-neutral-950)));
+  --color-diff-added-fg: light-dark(var(--scale-color-green-800), var(--scale-color-green-300));
+  --color-diff-removed-bg: light-dark(color-mix(in oklab, var(--scale-color-red-300) 20%, var(--scale-color-neutral-0)), color-mix(in oklab, var(--scale-color-red-800) 55%, var(--scale-color-neutral-950)));
+  --color-diff-removed-fg: light-dark(var(--scale-color-red-800), var(--scale-color-red-300));
+  --color-nav-bg: light-dark(var(--scale-color-neutral-100), var(--scale-color-neutral-975));
+  --color-nav-fg: light-dark(var(--scale-color-neutral-700), var(--scale-color-neutral-300));
+  --color-nav-muted: light-dark(var(--scale-color-neutral-600), var(--scale-color-neutral-400));
+  --color-nav-hover: light-dark(var(--scale-color-neutral-200), var(--scale-color-neutral-900));
+  --color-nav-stroke: light-dark(var(--scale-color-neutral-200), var(--scale-color-neutral-900));
+
+  --type-screen-title-size: var(--scale-font-size-9);
+  --type-screen-title-line-height: var(--scale-line-height-9);
+  --type-screen-title-weight: var(--scale-font-weight-semibold);
+  --type-section-title-size: var(--scale-font-size-5);
+  --type-section-title-line-height: var(--scale-line-height-6);
+  --type-section-title-weight: var(--scale-font-weight-semibold);
+  --type-body-size: var(--scale-font-size-4-5);
+  --type-body-line-height: var(--scale-line-height-5);
+  --type-body-weight: var(--scale-font-weight-regular);
+  --type-label-size: var(--scale-font-size-3);
+  --type-label-line-height: var(--scale-line-height-3);
+  --type-label-weight: var(--scale-font-weight-medium);
+  --type-meta-size: var(--scale-font-size-2);
+  --type-meta-line-height: var(--scale-line-height-2);
+  --type-meta-weight: var(--scale-font-weight-regular);
+
+  --canvas: var(--color-bg-canvas);
+  --surface: var(--color-bg-surface);
+  --surface-subtle: var(--color-bg-subtle);
+  --surface-hover: var(--color-bg-hover);
+  --text: var(--color-fg-primary);
+  --muted: var(--color-fg-secondary);
+  --line: var(--color-stroke-subtle);
+  --line-control: var(--color-stroke-control);
+  --accent: var(--color-fg-link);
+  --accent-hover: var(--color-bg-brand-solid-hover);
+  --accent-soft: var(--color-bg-brand-weak);
+  --accent-soft-hover: var(--color-bg-brand-weak-pressed);
+  --on-accent: var(--color-fg-on-brand);
+  --focus: var(--color-stroke-focus);
+  --sidebar: var(--color-nav-bg);
+  --sidebar-text: var(--color-nav-fg);
+  --sidebar-muted: var(--color-nav-muted);
+  --sidebar-hover: var(--color-nav-hover);
+  --waiting-bg: var(--color-status-waiting-bg);
+  --waiting-text: var(--color-status-waiting-fg);
+  --active-bg: var(--color-status-active-bg);
+  --active-text: var(--color-status-active-fg);
+  --success-bg: var(--color-status-success-bg);
+  --success-text: var(--color-status-success-fg);
+  --danger-bg: var(--color-status-danger-bg);
+  --on-danger: var(--color-status-danger-fg);
+  --error-text: var(--color-fg-critical);
+  --control-height-md: var(--scale-size-8);
+  --control-height-lg: var(--scale-size-9);
+  --control-radius: var(--scale-radius-1-5);
+  --surface-radius-base: var(--scale-radius-2);
+  --surface-radius-floating: var(--scale-radius-2-5);
+  --surface-shadow-base: 0 1px 2px light-dark(rgb(17 17 19 / 5%), rgb(0 0 0 / 18%));
+  --surface-shadow-floating: 0 8px 24px light-dark(rgb(17 17 19 / 10%), rgb(0 0 0 / 34%));
+  --surface-shadow-modal: 0 20px 56px light-dark(rgb(17 17 19 / 16%), rgb(0 0 0 / 48%));
+  --control-size: var(--control-height-md);
+  --radius-control: var(--control-radius);
+  --radius-panel: var(--surface-radius-base);
+  --font-page-title: var(--type-screen-title-size);
+  --font-section-title: var(--type-section-title-size);
+  --font-body: var(--type-body-size);
+  --font-label: var(--type-label-size);
+  --font-meta: var(--type-meta-size);
+  --weight-medium: var(--scale-font-weight-medium);
+  --weight-semibold: var(--scale-font-weight-semibold);
+  --weight-bold: var(--scale-font-weight-bold);
+  --space-1: var(--scale-space-1);
+  --space-2: var(--scale-space-2);
+  --space-3: var(--scale-space-3);
+  --space-4: var(--scale-space-4);
+  --space-5: var(--scale-space-6);
+  --space-6: var(--scale-space-8);
+  --ease-out: var(--scale-ease-out);
+  --font-sans: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+}
+
+@media (pointer: coarse), (max-width: 47.99rem) {
+  :root {
+    --control-height-md: var(--scale-size-11);
+    --control-height-lg: var(--scale-size-12);
+  }
+}

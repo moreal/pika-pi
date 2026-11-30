@@ -1,0 +1,27 @@
+diff --git a/central/src/reviews.rs b/central/src/reviews.rs
+index 0aea482..12c7c45 100644
+--- a/central/src/reviews.rs
++++ b/central/src/reviews.rs
+@@ -301,2 +301,3 @@ impl Reviews {
+         );
++        let valid_patch = evidence::is_review_patch(&request.patch);
+         let inserted = sqlx::query(
+@@ -309,3 +310,3 @@ impl Reviews {
+         .bind(schedule.map(DbJson))
+-        .bind(schedule.is_some())
++        .bind(schedule.is_some() && valid_patch)
+         .execute(&mut *db)
+@@ -335,2 +336,7 @@ impl Reviews {
+                 Some(false) => return Err(ApiError::Conflict),
++                None if !valid_patch => {
++                    return Err(ApiError::Invalid(
++                        "review requires a unified patch with changes; use git diff --no-ext-diff --no-textconv --no-color",
++                    ));
++                }
+                 None => return Err(ApiError::ReviewSwarmForbidden),
+@@ -1340,3 +1346,4 @@ mod transaction_tests {
+             workflow: None,
+-            patch: "diff --git a/file b/file\n".into(),
++            patch: "diff --git a/file b/file\nnew file mode 100644\nindex 0000000..e69de29\n"
++                .into(),
+             prompt: "Review the fixture.".into(),

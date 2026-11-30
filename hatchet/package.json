@@ -1,0 +1,16 @@
+{
+  "name": "pika-pi-hatchet",
+  "version": "0.1.0",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "verify": "node verify.cjs"
+  },
+  "dependencies": {
+    "@hatchet-dev/typescript-sdk": "1.49.1",
+    "zod": "4.6.7"
+  },
+  "packageManager": "yarn@4.14.1"
+}

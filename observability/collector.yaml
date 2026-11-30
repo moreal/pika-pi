@@ -1,0 +1,205 @@
+receivers:
+  otlp:
+    protocols:
+      http:
+        endpoint: 127.0.0.1:4318
+
+processors:
+  batch:
+    timeout: 1s
+  transform/cli_delta_processing_order:
+    error_mode: propagate
+    metric_statements:
+      - context: datapoint
+        conditions:
+          - metric.aggregation_temporality == 1 and scope.name == "pika-pi.runtime"
+        statements:
+          - set(start_time_unix_nano, 0)
+          - set(time, Now())
+  transform/implementation_model_processing_order:
+    error_mode: propagate
+    metric_statements:
+      - context: datapoint
+        statements:
+          - set(start_time_unix_nano, 0)
+          - set(time, Now())
+  transform/model_source:
+    error_mode: propagate
+    metric_statements:
+      - context: datapoint
+        conditions:
+          - metric.name == "gen_ai.client.operation.duration" or metric.name == "gen_ai.client.token.usage" or metric.name == "pika.model.time_to_first_output" or metric.name == "pika.model.output_tokens_per_second"
+        statements:
+          - set(attributes["pika.telemetry.source"], "device") where scope.name == "pika-pi.device"
+          - set(attributes["pika.telemetry.source"], "cli") where scope.name == "pika-pi.runtime"
+  deltatocumulative:
+    max_stale: 15m
+  filter/workflow_spans:
+    error_mode: propagate
+    traces:
+      span:
+        - instrumentation_scope.name != "pika-pi.central"
+        - attributes["pika.workflow.kind"] != "implementation" and attributes["pika.workflow.kind"] != "implementation-group" and attributes["pika.workflow.kind"] != "review" and attributes["pika.workflow.kind"] != "runtime"
+        - >-
+          not IsMatch(name, "^(gen_ai[.]chat|pika[.](implementation([.](verify|apply|group([.]plan)?))?|review|runtime([.]recovery)?|queue[.]wait|budget[.]wait|operator[.]wait|device[.]attempt|sandbox[.](prepare|setup)|input[.](verify|transfer)|agent|tool|delegate|swarm|model[.]recovery|verification|synthesis))$")
+  transform/workflow_dimensions:
+    error_mode: propagate
+    trace_statements:
+      - context: resource
+        statements:
+          - keep_keys(resource.attributes, [])
+          - set(resource.attributes["service.name"], "pika-pi.central")
+      - context: span
+        statements:
+          - set(span.name, "pika.sandbox.setup") where span.name == "pika.sandbox.prepare"
+          - set(span.name, "pika.verification") where span.name == "pika.implementation.verify"
+          - set(span.name, "pika.synthesis") where span.name == "pika.agent" and span.attributes["pika.stage"] == "synthesis"
+          - set(span.attributes["pika.role"], "scheduler")
+          - >-
+            set(span.attributes["pika.role"], span.attributes["pika.agent.role"])
+            where span.attributes["pika.agent.role"] == "orchestrator" or span.attributes["pika.agent.role"] == "operator" or span.attributes["pika.agent.role"] == "implementation" or span.attributes["pika.agent.role"] == "correctness" or span.attributes["pika.agent.role"] == "tests"
+          - >-
+            set(span.attributes["pika.role"], "orchestrator")
+            where span.attributes["pika.workflow.kind"] == "implementation-group" and span.attributes["pika.stage"] == "plan"
+          - >-
+            set(span.attributes["pika.attempt.kind"], "none")
+            where span.attributes["pika.attempt.kind"] != "initial" and span.attributes["pika.attempt.kind"] != "retry" and span.attributes["pika.attempt.kind"] != "budget_resume"
+          - >-
+            set(span.attributes["pika.outcome"], "unknown")
+            where not IsString(span.attributes["pika.outcome"]) or not IsMatch(span.attributes["pika.outcome"], "^(succeeded|completed|failed|cancelled|expired|interrupted|blocked|leased|partial|claimed|resumed|finished|replayed|restored)$")
+          - keep_keys(span.attributes, ["pika.workflow.kind", "pika.role", "pika.attempt.kind", "pika.outcome"])
+  transform/workflow_metric_resource:
+    error_mode: propagate
+    metric_statements:
+      - keep_keys(resource.attributes, [])
+  filter/implementation_model_spans:
+    error_mode: propagate
+    traces:
+      span:
+        - instrumentation_scope.name != "pika-pi.central"
+        - name != "gen_ai.chat"
+        - >-
+          not ((attributes["pika.workflow.kind"] == "implementation" and
+            (attributes["pika.agent.role"] == "operator" or attributes["pika.agent.role"] == "implementation" or
+             attributes["pika.agent.role"] == "correctness" or attributes["pika.agent.role"] == "tests")) or
+            (attributes["pika.workflow.kind"] == "implementation-group" and attributes["pika.stage"] == "plan"))
+  transform/implementation_model_resource:
+    error_mode: propagate
+    trace_statements:
+      - context: resource
+        statements:
+          - keep_keys(resource.attributes, [])
+          - set(resource.attributes["service.name"], "pika-pi.central")
+      - context: span
+        statements:
+          - set(span.attributes["pika.telemetry.source"], "implementation")
+          - set(span.attributes["pika.telemetry.source"], "group-planning") where span.attributes["pika.workflow.kind"] == "implementation-group"
+          - set(span.attributes["pika.agent.role"], "orchestrator") where span.attributes["pika.workflow.kind"] == "implementation-group"
+
+connectors:
+  spanmetrics/workflow:
+    namespace: pika.workflow
+    metrics_flush_interval: 5s
+    metrics_expiration: 0s
+    aggregation_cardinality_limit: 1024
+    exclude_dimensions: [service.name, span.kind, status.code]
+    exemplars:
+      enabled: false
+    dimensions:
+      - name: pika.workflow.kind
+      - name: pika.role
+      - name: pika.attempt.kind
+      - name: pika.outcome
+    histogram:
+      unit: s
+      explicit:
+        buckets: [5ms, 10ms, 25ms, 50ms, 100ms, 250ms, 500ms, 1s, 2s, 5s, 10s, 15s, 30s, 60s, 120s, 300s, 600s, 1800s, 3600s, 7200s, 86400s]
+  signaltometrics/implementation_model:
+    spans:
+      - name: gen_ai.client.operation.duration
+        unit: s
+        attributes: &implementation_model_dimensions
+          - &operation_dimension {key: gen_ai.operation.name}
+          - &provider_dimension {key: gen_ai.provider.name}
+          - &model_dimension {key: gen_ai.request.model}
+          - &role_dimension {key: pika.agent.role}
+          - &outcome_dimension {key: pika.outcome}
+          - &source_dimension {key: pika.telemetry.source}
+        histogram:
+          value: Seconds(end_time - start_time)
+          buckets: &implementation_duration_buckets [0.005, 0.01, 0.025, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5, 10, 30, 60]
+      - name: pika.model.time_to_first_output
+        unit: s
+        conditions:
+          - attributes["pika.model.time_to_first_output"] != nil
+        attributes: *implementation_model_dimensions
+        histogram:
+          value: attributes["pika.model.time_to_first_output"]
+          buckets: *implementation_duration_buckets
+      - name: pika.model.output_tokens_per_second
+        unit: "{token}/s"
+        conditions:
+          - attributes["pika.model.output_tokens_per_second"] != nil
+        attributes: *implementation_model_dimensions
+        histogram:
+          value: attributes["pika.model.output_tokens_per_second"]
+          buckets: [1, 2.5, 5, 10, 25, 50, 100, 250, 500, 1000, 2500]
+      - name: gen_ai.client.token.usage
+        unit: "{token}"
+        conditions:
+          - attributes["gen_ai.usage.input_tokens"] != nil
+        attributes:
+          - *operation_dimension
+          - *provider_dimension
+          - *model_dimension
+          - *role_dimension
+          - *outcome_dimension
+          - *source_dimension
+          - {key: gen_ai.token.type, default_value: input}
+        histogram:
+          value: attributes["gen_ai.usage.input_tokens"]
+          buckets: &implementation_token_buckets [1, 4, 16, 64, 256, 1024, 4096, 16384, 65536, 262144, 1048576]
+      - name: gen_ai.client.token.usage
+        unit: "{token}"
+        conditions:
+          - attributes["gen_ai.usage.output_tokens"] != nil
+        attributes:
+          - *operation_dimension
+          - *provider_dimension
+          - *model_dimension
+          - *role_dimension
+          - *outcome_dimension
+          - *source_dimension
+          - {key: gen_ai.token.type, default_value: output}
+        histogram:
+          value: attributes["gen_ai.usage.output_tokens"]
+          buckets: *implementation_token_buckets
+
+exporters:
+  prometheus:
+    endpoint: 127.0.0.1:9464
+    metric_expiration: 15m
+    translation_strategy: UnderscoreEscapingWithoutSuffixes
+
+service:
+  pipelines:
+    metrics:
+      receivers: [otlp]
+      processors: [batch, transform/model_source, transform/cli_delta_processing_order, deltatocumulative]
+      exporters: [prometheus]
+    traces/workflow:
+      receivers: [otlp]
+      processors: [filter/workflow_spans, transform/workflow_dimensions]
+      exporters: [spanmetrics/workflow]
+    metrics/workflow:
+      receivers: [spanmetrics/workflow]
+      processors: [transform/workflow_metric_resource]
+      exporters: [prometheus]
+    traces/implementation_model:
+      receivers: [otlp]
+      processors: [filter/implementation_model_spans, transform/implementation_model_resource]
+      exporters: [signaltometrics/implementation_model]
+    metrics/implementation_model:
+      receivers: [signaltometrics/implementation_model]
+      processors: [transform/implementation_model_processing_order, deltatocumulative]
+      exporters: [prometheus]
